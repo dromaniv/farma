@@ -106,6 +106,7 @@ select,.chk{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);bo
 .note b{color:var(--warn)}
 .nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
 .btn{border:0;border-radius:12px;padding:12px 20px;min-height:46px;font-weight:700;background:var(--acc);color:var(--bg)}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .btn.sec{background:var(--panel);color:var(--ink);border:1px solid var(--edge)}
 
 .hint{color:var(--mute);font-size:14px;margin-left:auto}
@@ -188,6 +189,7 @@ th{font-family:Archivo,sans-serif;font-size:15px}
   <section id="v-quiz" class="col" role="tabpanel" aria-labelledby="t-quiz">
     <div class="bar">
       <select id="qTopic" aria-label="Dział pytań"></select>
+      <select id="qOrd" aria-label="Kolejność pytań"><option value="rand">Kolejność losowa</option><option value="new">Najpierw nowe i błędne</option></select>
       <label class="chk"><input type="checkbox" id="qEx"> tylko z egzaminu</label>
       <span class="cnt" id="qCnt"></span>
     </div>
@@ -427,6 +429,21 @@ const KEY="farma-v1";
 let S={r:{},k:{}};
 try{const x=JSON.parse(localStorage.getItem(KEY)||"null");if(x&&x.r)S=x}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const PKEY="farma-pref";let P={ord:"rand"};
+try{const x=JSON.parse(localStorage.getItem(PKEY)||"null");if(x&&typeof x.ord==="string")P=x}catch(e){}
+const saveP=()=>{try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}};
+/* ChatGPT link: ?q= prefills and sends the prompt, temporary-chat=true opens a temporary chat.
+   Neither is officially documented by OpenAI. A model name (e.g. "gpt-5-thinking") adds &model=;
+   left empty because it had no visible effect in testing and a retired name reportedly hangs the page. */
+const GPT_MODEL="";
+function gptUrl(q,ord,picked){
+  const lines=["Uczę się do egzaminu z farmakologii. Pomyśl dokładnie i wyjaśnij, która odpowiedź jest poprawna i dlaczego. Jeśli uważasz, że odpowiedź z mojej bazy jest błędna, napisz to wprost.","",
+    "Pytanie: "+(q.two?"Oceń oba zdania. 1) "+q.two[0]+" 2) "+q.two[1]:q.q)];
+  ord.forEach((j,pos)=>lines.push(L[pos]+". "+q.o[j]));
+  lines.push("","Odpowiedź z mojej bazy: "+L[ord.indexOf(q.a)]+". "+q.o[q.a]);
+  if(picked!==q.a)lines.push("Mój wybór: "+L[ord.indexOf(picked)]+". "+q.o[picked]);
+  return "https://chatgpt.com/?temporary-chat=true"+(GPT_MODEL?"&model="+encodeURIComponent(GPT_MODEL):"")+"&q="+encodeURIComponent(lines.join("\n"));
+}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const L="ABCD";
@@ -460,11 +477,16 @@ function qHTML(q){
 let QZ={pool:[],i:0,done:false,ok:0,n:0,label:""};
 function opts(sel,all){sel.innerHTML=`<option value="all">${all}</option>`+Object.keys(TOP).map(k=>`<option value="${k}">${esc(TOP[k])}</option>`).join("")}
 opts($("qTopic"),"Wszystkie działy");opts($("cTopic"),"Wszystkie działy");
+function arrange(pool,retry){
+  if(retry||P.ord!=="new")return shuf(pool);
+  const st=id=>S.r[id]===undefined?0:S.r[id]===0?1:2;
+  return [0,1,2].flatMap(k=>shuf(pool.filter(id=>st(id)===k)));
+}
 function startQuiz(ids,foc){
   let pool;
   if(ids){pool=ids;$("qTopic").value="all";$("qEx").checked=false}
   else{const t=$("qTopic").value,ex=$("qEx").checked;pool=Q.filter(q=>(t==="all"||q.t===t)&&(!ex||q.s==="E")).map(q=>q.id)}
-  QZ={pool:shuf(pool),i:0,done:false,ok:0,n:0,label:ids?"Powtórka błędów":""};renderQuiz(foc);if(!foc)say(QZ.pool.length?`${QZ.pool.length} pytań w zestawie`:"Brak pytań dla tego filtra")
+  QZ={pool:arrange(pool,!!ids),i:0,done:false,ok:0,n:0,label:ids?"Powtórka błędów":""};renderQuiz(foc);if(!foc)say(QZ.pool.length?`${QZ.pool.length} pytań w zestawie`:"Brak pytań dla tego filtra")
 }
 function renderQuiz(foc){
   const box=$("qBox");
@@ -477,7 +499,7 @@ function renderQuiz(foc){
   }
   const q=Q[QZ.pool[QZ.i]];QZ.ord=order(q);
   $("qCnt").textContent=`${QZ.label?QZ.label+":  ":""}${QZ.i+1} / ${QZ.pool.length}  ·  wynik ${QZ.ok}/${QZ.n}`;
-  box.innerHTML=`<div class="card">${qHTML(q)}<div class="opts" role="group" aria-labelledby="qText">${QZ.ord.map((j,pos)=>`<button class="op" data-j="${j}"><span class="k" aria-hidden="true">${L[pos]}</span><span class="sr">${L[pos]}. </span><span class="tx">${esc(q.o[j])}</span></button>`).join("")}</div><div id="qEx2"></div><div class="nav"><button class="btn" id="qNext" hidden>Dalej</button><button class="btn sec" id="qSkip">Pomiń</button><span class="hint">Klawisze 1–4 wybierają, Enter dalej</span></div></div>`;
+  box.innerHTML=`<div class="card">${qHTML(q)}<div class="opts" role="group" aria-labelledby="qText">${QZ.ord.map((j,pos)=>`<button class="op" data-j="${j}"><span class="k" aria-hidden="true">${L[pos]}</span><span class="sr">${L[pos]}. </span><span class="tx">${esc(q.o[j])}</span></button>`).join("")}</div><div id="qEx2"></div><div class="nav"><button class="btn" id="qNext" hidden>Dalej</button><button class="btn sec" id="qSkip">Pomiń</button><a class="btn sec" id="qGpt" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" hidden>Zapytaj ChatGPT<span class="sr"> (otwiera się w nowej karcie)</span></a><span class="hint">Klawisze 1–4 wybierają, Enter dalej</span></div></div>`;
   box.querySelectorAll(".op").forEach(b=>b.onclick=()=>answer(+b.dataset.j));
   $("qNext").onclick=next;$("qSkip").onclick=next;QZ.done=false;if(foc)focusEl($("qText"));
 }
@@ -486,12 +508,13 @@ function answer(j){
   const q=Q[QZ.pool[QZ.i]],ok=j===q.a;QZ.n++;if(ok)QZ.ok++;record(q,ok);
   document.querySelectorAll("#qBox .op").forEach(b=>{const k=+b.dataset.j;b.disabled=true;if(k===q.a){b.classList.add("ok");b.insertAdjacentHTML("beforeend",`<span class="tg">✓ poprawna</span>`)}else if(k===j){b.classList.add("bad");b.insertAdjacentHTML("beforeend",`<span class="tg">✗ Twoja</span>`)}});
   $("qEx2").innerHTML=`<div class="xp ${ok?"":"no"}"><strong>${ok?"Dobrze.":"Poprawna odpowiedź: "+L[QZ.ord.indexOf(q.a)]+"."}</strong>${esc(q.e)}</div>${q.n?`<div class="note"><b>Uwaga:</b> ${esc(q.n)}</div>`:""}`;
-  $("qNext").hidden=false;$("qSkip").hidden=true;$("qNext").focus({preventScroll:true});
+  $("qNext").hidden=false;$("qSkip").hidden=true;$("qGpt").href=gptUrl(q,QZ.ord,j);$("qGpt").hidden=false;$("qNext").focus({preventScroll:true});
   say((ok?"Dobrze. ":"Źle. Poprawna odpowiedź "+L[QZ.ord.indexOf(q.a)]+": "+q.o[q.a]+". ")+q.e+(q.n?" Uwaga: "+q.n:""));
   $("qCnt").textContent=`${QZ.label?QZ.label+":  ":""}${QZ.i+1} / ${QZ.pool.length}  ·  wynik ${QZ.ok}/${QZ.n}`;
 }
 function next(){QZ.i++;renderQuiz(true)}
 $("qTopic").onchange=()=>startQuiz();$("qEx").onchange=()=>startQuiz();
+$("qOrd").value=P.ord;$("qOrd").onchange=()=>{P.ord=$("qOrd").value;saveP();startQuiz()};
 
 /* EXAM */
 let EX=null;
