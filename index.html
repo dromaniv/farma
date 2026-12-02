@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Farmakologia powtórka</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a study tool
+   IDEA a pharmacy blister pack: every question is a pill, answering pops it
+   PICTURE blister strips per topic in the green band, coloured by your last answers; tap a strip to drill it
+   COLOUR pharmacy green band, white ground, mint for right, coral for wrong, white pills
+   TYPE Archivo 800 display + Source Sans 3 text
+   LAYOUT laptop: title column left, 4x2 blister grid right, sticky tabs, centred working card; phone: title, 2-col blister, tabs, card */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1412);
+--ink:light-dark(#10201b,#e6efeb);
+--mute:light-dark(#4d615a,#9db1a9);
+--line:light-dark(#d6e2dd,#26352f);
+--panel:light-dark(#f3f7f5,#15201c);
+--band:light-dark(#0b5e46,#0a3d2f);
+--band2:light-dark(#0f7457,#0f4f3d);
+--foil:light-dark(#cfe0d8,#5b7a6e);
+--ok:light-dark(#12754d,#3fc48d);
+--onk:light-dark(#ffffff,#0d1412);
+--edge:light-dark(#68857a,#5b7a6e);
+--focus:light-dark(#10201b,#ffd166);
+--okbg:light-dark(#e3f5ec,#123528);
+--bad:light-dark(#b8322a,#ff7a74);
+--badbg:light-dark(#fde9e8,#3a1a1a);
+--warn:light-dark(#8a5a00,#f2c46b);
+--warnbg:light-dark(#fff4dc,#33290f);
+--acc:light-dark(#0b5e46,#5fd3a4)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;margin:0;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.gut{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 36px);padding-bottom:36px}
+.hgrid{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.hgrid{grid-template-columns:minmax(0,330px) minmax(0,1fr);align-items:stretch}}
+.hero h1{font-size:clamp(40px,5vw,56px);font-weight:800}
+.hero p{margin:12px 0 0;color:#d5ece3;max-width:34ch}
+.big{display:flex;align-items:baseline;gap:10px;margin-top:22px}
+.big b{font:800 clamp(44px,5vw,60px)/1 Archivo,sans-serif;letter-spacing:-.03em}
+.big span{color:#d5ece3;font-size:15px;line-height:1.3}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:18px;font-size:14px;color:#d5ece3}
+.legend i{display:inline-block;width:18px;height:10px;border-radius:6px;margin-right:6px;vertical-align:middle}
+.blis{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:620px){.blis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.strip{display:flex;flex-direction:column;justify-content:flex-start;background:linear-gradient(160deg,#e9f2ee,#bcd3c9);color:#123;border:0;border-radius:14px;padding:12px 12px 14px;text-align:left;box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 rgba(0,0,0,.08);transition:transform .15s}
+.strip:hover{transform:translateY(-2px)}
+.strip:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.strip .sh{display:block;font-family:Archivo,system-ui,sans-serif;letter-spacing:-.02em;font-size:15px;font-weight:800;line-height:1.15;min-height:2.3em}
+.strip small{display:block;font-size:13px;color:#3d544b;margin-top:2px}
+.pills{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px 5px;margin-top:10px}
+.pl{height:13px;border-radius:7px;background:linear-gradient(180deg,#fff 0,#fff 45%,#dfe8e4 100%);box-shadow:0 0 0 2px rgba(255,255,255,.55),0 1px 2px rgba(0,0,0,.25)}
+.pl.ok{background:linear-gradient(180deg,#45c48f,#178a5c);box-shadow:0 0 0 2px rgba(255,255,255,.4)}
+.pl.bad{background:linear-gradient(180deg,#ff8b85,#d23f3f);box-shadow:0 0 0 2px rgba(255,255,255,.4)}
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tab{flex:none;background:none;border:0;padding:14px 14px 12px;font-weight:700;color:var(--mute);border-bottom:3px solid transparent;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+.tab .n{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:10px;background:var(--badbg);color:var(--bad);font-size:13px}
+main{padding-block:28px 64px}
+.col{max-width:800px;margin:0 auto}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+select,.chk{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--edge);border-radius:10px;padding:9px 12px;min-height:44px}
+.chk{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--acc)}
+.cnt{margin-left:auto;color:var(--mute);font-size:15px;white-space:nowrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,30px)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{font-size:13px;font-weight:700;padding:3px 10px;border-radius:20px;background:var(--bg);border:1px solid var(--line);color:var(--mute)}
+.chip.ex{background:var(--warnbg);border-color:transparent;color:var(--warn)}
+.qt{font:600 clamp(21px,2.4vw,25px)/1.3 Archivo,sans-serif;letter-spacing:-.01em;margin:0 0 6px}
+.st{margin:6px 0 0;padding:10px 14px;background:var(--bg);border-radius:10px;border:1px solid var(--line)}
+.st b{color:var(--acc);margin-right:6px}
+.opts{display:grid;gap:10px;margin-top:18px}
+.op{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--bg);border:1.5px solid var(--edge);border-radius:12px;padding:12px 14px;min-height:48px;font-size:17px}
+.op:hover:not([disabled]){border-color:var(--acc)}
+.op .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--panel);border:1px solid var(--line)}
+.op.ok{border-color:var(--ok);background:var(--okbg)}
+.op.ok .k{background:var(--ok);color:var(--onk);border-color:var(--ok)}
+.op.bad{border-color:var(--bad);background:var(--badbg)}
+.op.bad .k{background:var(--bad);color:var(--onk);border-color:var(--bad)}
+.op .tx{flex:1 1 0;align-self:center}
+.tg{flex:none;margin-left:auto;padding-left:10px;font-size:14px;font-weight:700;white-space:nowrap;align-self:center}
+.op.ok .tg{color:var(--ok)}.op.bad .tg{color:var(--bad)}
+.sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.qt:focus,.score:focus,.sheet:focus,[role=tabpanel]:focus{outline:none}
+.qt:focus-visible,.score:focus-visible{outline:3px solid var(--focus);outline-offset:4px;border-radius:4px}
+.op[disabled]{cursor:default}
+.xp{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--bg);border-left:4px solid var(--ok)}
+.xp.no{border-left-color:var(--bad)}
+.xp strong{display:block;margin-bottom:4px}
+.note{margin-top:10px;padding:10px 14px;border-radius:10px;background:var(--warnbg);color:var(--ink);font-size:15px}
+.note b{color:var(--warn)}
+.nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.btn{border:0;border-radius:12px;padding:12px 20px;min-height:46px;font-weight:700;background:var(--acc);color:var(--bg)}
+.btn.sec{background:var(--panel);color:var(--ink);border:1px solid var(--edge)}
+
+.hint{color:var(--mute);font-size:14px;margin-left:auto}
+.score{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline;margin-bottom:16px}
+.score b{font:800 52px/1 Archivo,sans-serif;letter-spacing:-.03em}
+.sheet{background:#fff;color:#111;border-radius:6px;box-shadow:0 1px 0 #ddd,0 10px 30px rgba(0,0,0,.08);padding:clamp(18px,4vw,40px);font-family:Arial,Helvetica,sans-serif}
+:root[data-theme=dark] .sheet{background:#f4f4f0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sheet{background:#f4f4f0}}
+.sheet .hd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-bottom:1px solid #999;padding-bottom:12px;margin-bottom:18px;font-size:14px}
+.sheet .hd span{border-bottom:1px dotted #555;min-width:150px;display:inline-block}
+.sq{margin:0 0 20px}
+.sq p{margin:0 0 6px;font-weight:600;font-size:16px}
+.sq .tw{display:block;font-weight:400;padding:2px 0 0 18px}
+.sq label{display:flex;gap:10px;align-items:flex-start;padding:8px 0 8px 18px;font-size:16px;cursor:pointer;border-radius:6px}
+.sq label:hover{background:#eef5f1}
+.sq input{margin-top:2px;width:18px;height:18px;flex:none;accent-color:#0b5e46}
+.sq input:focus-visible{outline:3px solid #10201b;outline-offset:2px}
+.sq.r label.c{color:#0b6640;font-weight:700}
+.sq.r label.w{color:#b0241c;text-decoration:line-through}
+.sq .mk{font-weight:700;text-decoration:none;display:inline-block;min-width:1.2em}
+.sq .why{margin:6px 0 0 18px;font-size:14px;color:#444;background:#eef5f1;padding:8px 10px;border-radius:6px}
+.flip{perspective:1400px;cursor:pointer;user-select:none;border-radius:18px}
+.fi{position:relative;min-height:300px;transition:transform .45s;transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.fs{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;padding:28px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:1px solid var(--line)}
+.fs.f{background:var(--panel)}
+.fs.b{background:var(--band);color:#fff;transform:rotateY(180deg);border:0}
+.fs .w{font:800 clamp(26px,4vw,38px)/1.1 Archivo,sans-serif;letter-spacing:-.02em}
+.fs .d{font-size:clamp(17px,2vw,20px);line-height:1.45;max-width:46ch}
+.fs .tp{position:absolute;top:16px;left:18px;font-size:13px;font-weight:700;opacity:.7}
+.fs .tap{position:absolute;bottom:14px;font-size:13px;opacity:.6}
+@media(prefers-reduced-motion:reduce){.fi{transition:none}.strip{transition:none}}
+.notes{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.notes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.nb{border:1px solid var(--line);border-radius:16px;padding:20px 22px;background:var(--panel)}
+.nb h2{font-size:22px;margin-bottom:10px}
+.nb dl{margin:0}
+.nb dt{font-weight:700;margin-top:10px}
+.nb dd{margin:2px 0 0;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:Archivo,sans-serif;font-size:15px}
+.tips{margin:0;padding-left:20px}
+.tips li{margin:6px 0}
+.sec-h{font-size:28px;margin:34px 0 14px}
+.empty{text-align:center;padding:40px 20px;color:var(--mute)}
+.wl{display:grid;gap:10px;margin-top:14px}
+.wi{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel)}
+.wi p{margin:0;font-weight:600}
+.wi div{margin-top:4px;color:var(--ink);font-size:15px}
+.wi div b{color:var(--ok)}
+@media(max-width:600px){.hero{padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:20px}.hgrid{gap:16px}.hero h1{font-size:36px}.hero p{display:none}.big{margin-top:10px}.big b{font-size:40px}.legend{margin-top:10px;gap:10px;font-size:13px}.blis{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding:2px 16px 6px;scrollbar-width:none}.strip{flex:0 0 150px;scroll-snap-align:start;padding:8px 10px 10px;border-radius:10px}.strip .sh{font-size:13px;min-height:0}.strip small{font-size:13px}.pills{gap:4px;margin-top:6px}.pl{height:8px}.tab{padding:12px 7px 10px;font-size:15px}.tab .n{margin-left:4px;padding:0 5px}.ph{display:none}.op{flex-wrap:wrap}.op .tg{flex-basis:calc(100% - 40px);margin-left:40px;padding:2px 0 0}.tabs .wrap{gap:0;justify-content:space-between}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-weight:700;font-size:13px;color:var(--mute)}.hint{display:none}.cnt{margin-left:0}}
+</style>
+
+<header class="hero gut">
+  <div class="wrap hgrid">
+    <div>
+      <h1>Farmakologia</h1>
+      <p>Powtórka do zaliczenia na podstawie bazy pytań, notatek i zdjęć dwóch wersji kartki egzaminacyjnej.</p>
+      <div class="big"><b id="pct">0%</b><span id="pctl">pytań opanowanych<br>(ostatnia odpowiedź dobra)</span></div>
+      <div class="legend"><span><i style="background:#fff"></i>jeszcze nie</span><span><i style="background:#2fb07a"></i>umiem</span><span><i style="background:#e55a55"></i>do poprawy</span></div>
+    </div>
+    <div class="blis" id="blis" role="group" aria-label="Postęp według działów. Wybierz dział, aby ćwiczyć."></div>
+  </div>
+</header>
+
+<nav class="tabs gut" aria-label="Tryby nauki">
+  <div class="wrap" role="tablist">
+    <button class="tab" role="tab" id="t-quiz" aria-controls="v-quiz" data-v="quiz" aria-selected="true">Quiz</button>
+    <button class="tab" role="tab" id="t-exam" aria-controls="v-exam" data-v="exam" aria-selected="false" tabindex="-1">Egzamin<span class="ph"> próbny</span></button>
+    <button class="tab" role="tab" id="t-cards" aria-controls="v-cards" data-v="cards" aria-selected="false" tabindex="-1">Fiszki</button>
+    <button class="tab" role="tab" id="t-notes" aria-controls="v-notes" data-v="notes" aria-selected="false" tabindex="-1">Ściąga</button>
+    <button class="tab" role="tab" id="t-wrong" aria-controls="v-wrong" data-v="wrong" aria-selected="false" tabindex="-1">Błędy<span class="n" id="wn">0</span><span class="sr" id="wns"></span></button>
+  </div>
+</nav>
+
+<main class="gut"><div class="wrap">
+  <section id="v-quiz" class="col" role="tabpanel" aria-labelledby="t-quiz">
+    <div class="bar">
+      <select id="qTopic" aria-label="Dział pytań"></select>
+      <label class="chk"><input type="checkbox" id="qEx"> tylko z egzaminu</label>
+      <span class="cnt" id="qCnt"></span>
+    </div>
+    <div id="qBox"></div>
+  </section>
+
+  <section id="v-exam" class="col" role="tabpanel" aria-labelledby="t-exam" hidden></section>
+
+  <section id="v-cards" class="col" role="tabpanel" aria-labelledby="t-cards" hidden>
+    <div class="bar">
+      <select id="cTopic" aria-label="Dział fiszek"></select>
+      <label class="chk"><input type="checkbox" id="cHide"> ukryj te, które umiem</label>
+      <span class="cnt" id="cCnt"></span>
+    </div>
+    <div id="cBox"></div>
+  </section>
+
+  <section id="v-notes" role="tabpanel" aria-labelledby="t-notes" tabindex="0" hidden>
+    <div class="notes" id="nGrid"></div>
+    <h2 class="sec-h">Pary, które najłatwiej pomylić</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Pojęcie</th><th>Znaczenie</th><th>Kontrast</th></tr></thead><tbody id="pairs"></tbody></table></div>
+    <h2 class="sec-h">Jak czytać pytania na tej kartce</h2>
+    <div class="nb"><ul class="tips">
+      <li><b>Zaprzeczenia.</b> „nie należy”, „nie stosujemy”, „nie jest wydzielany” odwracają pytanie. Podkreśl „nie” na kartce, zanim przeczytasz odpowiedzi.</li>
+      <li><b>Dwa zdania.</b> Oceń każde zdanie osobno (P/F), zapisz obok, dopiero potem szukaj pasującej litery. Kolejność odpowiedzi bywa różna w różnych wersjach.</li>
+      <li><b>Słowa „tylko”, „wyłącznie”.</b> Zwykle robią zdanie fałszywym („interakcje tylko na etapie wchłaniania”, „nasenne działają wyłącznie przyczynowo”). Wyjątek z tej bazy: „leczenie padaczki jest wyłącznie objawowe” jest prawdą.</li>
+      <li><b>Objawowe, nie przyczynowe:</b> padaczka, parkinsonizm, leki nasenne, przeciwbólowe. Przyczynowe: antybiotyk w zakażeniu bakteryjnym.</li>
+      <li><b>„Prawidłowe A i B”.</b> Jeśli obie opcje są merytorycznie poprawne (flozyny, ibuprofen), wybierz łączoną.</li>
+      <li>Ta sama treść wraca w odwrotnej formie albo z podmienionym słowem: w bazie „biotransformacja należy…” (prawda), na egzaminie „dystrybucja należy…” (fałsz). Ucz się faktu, nie litery.</li>
+      <li>Kolejność odpowiedzi w quizie i egzaminie próbnym jest losowana, żeby nie zapamiętać pozycji litery.</li>
+    </ul></div>
+  </section>
+
+  <section id="v-wrong" class="col" role="tabpanel" aria-labelledby="t-wrong" hidden></section>
+  <div id="live" class="sr" aria-live="polite" aria-atomic="true"></div>
+</div></main>
+
+<script>
+{
+const TOP={pod:"Podstawy: nazwy, działania, dawki",kin:"Farmakokinetyka i interakcje",zal:"Lekozależność",mik:"Antybiotyki i drobnoustroje",ukn:"Układ nerwowy",bol:"Ból i znieczulenie",krz:"Serce, krew, cholesterol",cuk:"Cukrzyca"};
+const SH={pod:"Podstawy",kin:"Kinetyka i interakcje",zal:"Lekozależność",mik:"Antybiotyki i drobnoustroje",ukn:"Układ nerwowy",bol:"Ból",krz:"Serce i krew",cuk:"Cukrzyca"};
+const SRC={E:"Było na egzaminie",B:"Z bazy pytań",N:"Uzupełnienie"};
+const TSO=["Pierwsze zdanie prawdziwe, drugie prawdziwe","Pierwsze zdanie prawdziwe, drugie fałszywe","Pierwsze zdanie fałszywe, drugie prawdziwe","Pierwsze zdanie fałszywe, drugie fałszywe"];
+const TFO=["Zdanie prawdziwe","Zdanie fałszywe"];
+const Q=[];
+const m=(t,s,q,o,a,e,n)=>Q.push({t,s,q,o,a,e,n});
+const tf=(t,s,q,v,e,n)=>Q.push({t,s,q,o:TFO,a:v?0:1,e,n});
+const ts=(t,s,s1,v1,s2,v2,e,n)=>Q.push({t,s,q:"Oceń oba zdania:",two:[s1,s2],o:TSO,a:(v1?0:2)+(v2?0:1),e,n});
+
+/* CUKRZYCA */
+m("cuk","E","Inhibitory sodozależnego kotransportera glukozy 2 (SGLT-2), czyli flozyny (np. Jardiance, Forxiga), stosujemy u pacjentów z:",["cukrzycą","niewydolnością serca","prawdziwe A i B"],2,"Flozyny (empagliflozyna – Jardiance, dapagliflozyna – Forxiga) zwiększają wydalanie glukozy z moczem. Wskazania: cukrzyca typu 2 oraz niewydolność serca (także u osób bez cukrzycy) i przewlekła choroba nerek.");
+m("cuk","E","Leki inkretynowe stosujemy celem leczenia:",["nadciśnienia tętniczego","cukrzycy","padaczki"],1,"Leki inkretynowe (analogi GLP-1, np. semaglutyd; gliptyny, czyli inhibitory DPP-4) zwiększają wydzielanie insuliny zależne od poziomu glukozy. Stosowane w cukrzycy typu 2.");
+ts("cuk","B","Leki inkretynowe stosujemy w leczeniu nadciśnienia tętniczego.",false,"Leków inkretynowych nie stosujemy w leczeniu cukrzycy.",false,"Oba fałszywe: inkretyny to leki przeciwcukrzycowe, nie hipotensyjne.");
+ts("cuk","B","Leków inkretynowych nie stosujemy w leczeniu zapalenia płuc.",true,"Leki inkretynowe stosujemy w leczeniu cukrzycy.",true,"Oba prawdziwe: zapalenie płuc leczy się antybiotykami, inkretyny służą do leczenia cukrzycy.");
+m("cuk","B","Pochodne sulfonylomocznika to leki, których nie stosujemy w leczeniu:",["cukrzycy typu 2","bezsenności"],1,"Pochodne sulfonylomocznika (gliklazyd, glimepiryd) pobudzają komórki B trzustki do wydzielania insuliny. To doustne leki w cukrzycy typu 2; główne ryzyko to hipoglikemia.");
+m("cuk","B","Glukagon nie jest wydzielany przez:",["komórki A (alfa) wysp Langerhansa trzustki","komórki B (beta) wysp Langerhansa trzustki"],1,"Glukagon (podnosi glikemię) wydzielają komórki A. Komórki B wydzielają insulinę i amylinę.");
+m("cuk","N","Insulinę wydzielają:",["komórki A wysp Langerhansa","komórki B wysp Langerhansa","komórki kory nadnerczy"],1,"Komórki B (beta) = insulina. Mnemotechnika: B jak „baza leczenia cukrzycy”.");
+m("cuk","B","Objawy niepożądane pojawiające się podczas leczenia insuliną to:",["reakcje alergiczne, lipodystrofia w miejscu podania, hipoglikemia","hiperglikemia, bradykardia, skurcz oskrzeli","kaszel, obrzęki kostek, uszkodzenie wątroby"],0,"Najważniejsza jest hipoglikemia (za duża dawka, pominięty posiłek, wysiłek). Lipodystrofia to zanik lub przerost tkanki tłuszczowej, gdy wkłuwa się ciągle w to samo miejsce.");
+
+/* SERCE, KREW */
+m("krz","E","Heparyna należy do:",["leków przeciwzakrzepowych","inhibitorów konwertazy angiotensyny (ACE-I)","beta-blokerów"],0,"Heparyna (niefrakcjonowana i drobnocząsteczkowe, np. enoksaparyna) to lek przeciwzakrzepowy podawany pozajelitowo.");
+m("krz","B","Heparyna nie należy do:",["leków przeciwzakrzepowych","inhibitorów konwertazy angiotensyny (ACE-I)"],1,"ACE-I (np. ramipryl, enalapryl) to leki na nadciśnienie i niewydolność serca. Heparyna jest przeciwzakrzepowa.");
+m("krz","E","Doustne antykoagulanty (np. Sintrom, acenokumarol) stosujemy:",["u pacjentów z migotaniem przedsionków","celem leczenia zakażeń wirusowych","celem leczenia hipercholesterolemii"],0,"Acenokumarol to antagonista witaminy K. Zapobiega powstawaniu skrzeplin w sercu przy migotaniu przedsionków i udarowi mózgu.");
+m("krz","B","Doustne antykoagulanty (np. acenokumarol) stosujemy celem profilaktyki zakrzepicy i zatorowości:",["u osób z mechanicznymi zastawkami serca","u pacjentów z migotaniem przedsionków","prawidłowe a i b"],2,"Oba wskazania są prawidłowe; przy mechanicznej zastawce antagoniści witaminy K to leczenie z wyboru.","Nie sugeruj się zaznaczeniem w bazie (tam pogrubiono samo B). Doustne antagonisty witaminy K są jedynymi doustnymi antykoagulantami zalecanymi przy mechanicznej zastawce, więc poprawne jest „a i b”.");
+m("krz","B","W profilaktyce zakrzepicy żylnej po unieruchomieniu kończyny stosujemy:",["heparyny","statyny","beta-blokery"],0,"Po unieruchomieniu (gips, operacja ortopedyczna) podaje się heparyny drobnocząsteczkowe podskórnie.");
+m("krz","B","Zawartość w pokarmie dużych ilości witaminy K osłabia działanie:",["leków przeciwzakrzepowych","leków nasennych","antybiotyków"],0,"Acenokumarol i warfaryna działają przez blokowanie witaminy K. Duże ilości zielonych warzyw (szpinak, jarmuż, brokuły) osłabiają ich działanie.");
+m("krz","B","Do leków przeciwpłytkowych należy:",["klopidogrel, kwas acetylosalicylowy","heparyna, acenokumarol","atorwastatyna, fenofibrat"],0,"Przeciwpłytkowe hamują zlepianie płytek: kwas acetylosalicylowy (Acard, Polocard) i klopidogrel. Heparyna i acenokumarol działają na krzepnięcie (przeciwzakrzepowe).");
+m("krz","B","Statyny to leki stosowane w leczeniu:",["hipercholesterolemii","nadciśnienia tętniczego","cukrzycy"],0,"Statyny (atorwastatyna, rosuwastatyna, simwastatyna) hamują syntezę cholesterolu w wątrobie.");
+m("krz","B","W leczeniu hipercholesterolemii stosuje się:",["statyny i fibraty","beta-blokery i blokery kanału wapniowego","heparyny i acenokumarol"],0,"Statyny obniżają głównie cholesterol LDL, fibraty (fenofibrat) głównie trójglicerydy.");
+m("krz","B","W leczeniu hipercholesterolemii nie stosuje się:",["statyn","fibratów","beta-blokerów i blokerów kanału wapniowego"],2,"Beta-blokery i blokery kanału wapniowego (np. amlodypina) leczą nadciśnienie, dławicę i arytmie, nie obniżają cholesterolu.");
+m("krz","B","Które zdanie dotyczy leków beta-adrenolitycznych (beta-blokerów)?",["Stosowane u pacjentów z chorobą niedokrwienną serca, zwalniają spoczynkową czynność serca, są przeciwwskazane w astmie i w hipotonii","Przyspieszają czynność serca, rozszerzają oskrzela, są lekami z wyboru w astmie","Obniżają stężenie cholesterolu, stosowane w hipercholesterolemii"],0,"Beta-blokery (metoprolol, bisoprolol, propranolol) blokują receptory beta: zwalniają serce i obniżają ciśnienie. Blokada beta-2 w oskrzelach może wywołać skurcz, stąd przeciwwskazanie w astmie; obniżają ciśnienie, stąd przeciwwskazanie w hipotonii.");
+m("krz","B","Leków beta-adrenolitycznych (beta-blokerów) nie stosujemy w leczeniu:",["nadciśnienia tętniczego","zaburzeń rytmu serca","depresji","choroby niedokrwiennej serca"],2,"Wskazania beta-blokerów: nadciśnienie, choroba niedokrwienna, arytmie, niewydolność serca. Depresja do nich nie należy.");
+m("krz","B","Digoksyny nie stosujemy w leczeniu:",["niewydolności serca","migotania przedsionków","cukrzycy"],2,"Digoksyna (glikozyd naparstnicy) wzmacnia siłę skurczu i zwalnia rytm: niewydolność serca, migotanie przedsionków, częstoskurcze nadkomorowe.");
+m("krz","B","Niedokrwistość megaloblastyczna spowodowana jest:",["niedoborem żelaza","niedoborem witaminy B12 lub kwasu foliowego","nadmiarem witaminy K"],1,"Brak B12 lub kwasu foliowego zaburza podział komórek, powstają duże krwinki (megaloblasty). Niedobór żelaza daje niedokrwistość mikrocytarną.");
+
+/* UKŁAD NERWOWY */
+m("ukn","B","Leki adrenergiczne (sympatykotoniczne, sympatykomimetyczne):",["pobudzają receptory adrenergiczne","blokują receptory adrenergiczne","blokują receptory muskarynowe"],0,"„-mimetyki/-toniczne” pobudzają, „-lityki” blokują. Adrenergiczne = działają jak adrenalina.");
+m("ukn","N","Które zdanie dotyczy leków adrenergicznych (sympatykomimetyków)?",["Pobudzają receptory adrenergiczne, przyspieszają czynność serca; należy ich unikać u chorych z chorobą niedokrwienną serca","Blokują receptory beta, zwalniają serce, są stosowane w chorobie niedokrwiennej serca","Obniżają stężenie cholesterolu"],0,"Przyspieszenie serca zwiększa zapotrzebowanie mięśnia sercowego na tlen, co szkodzi przy chorobie niedokrwiennej. Zwalnianie serca to beta-blokery.","Pytanie w bazie jest urwane („…chorobą niedokrwienną serca”). Pełną treść zrekonstruowano; uważaj, by nie pomylić z beta-blokerami, które się w tej chorobie stosuje.");
+m("ukn","B","Leki alfa-adrenolityczne:",["blokują receptory alfa","pobudzają receptory alfa"],0,"„-lityczne” = blokujące (np. doksazosyna). Pobudzające to alfa-mimetyki.");
+m("ukn","B","Które leki przyspieszają częstotliwość rytmu serca?",["parasympatykolityki (np. atropina)","beta-blokery","digoksyna"],0,"Nerw błędny (układ przywspółczulny) zwalnia serce. Parasympatykolityk blokuje to hamowanie, więc serce przyspiesza. Beta-blokery i digoksyna zwalniają.");
+m("ukn","B","Które leki stosuje się w kolce jelitowej lub nerkowej jako leki rozkurczowe?",["leki parasympatykolityczne","leki parasympatykomimetyczne","beta-blokery"],0,"Parasympatykolityki (np. butylobromek hioscyny – Buscopan) rozkurczają mięśnie gładkie jelit i dróg moczowych.");
+m("ukn","E","Do leków upośledzających sprawność psychofizyczną należą:",["leki nasenne","leki antyseptyczne","inhibitory konwertazy angiotensyny (ACE-I)"],0,"Leki nasenne działają depresyjnie na OUN: senność, spowolnienie reakcji, nie wolno prowadzić pojazdów.");
+tf("ukn","B","Leki nasenne nie upośledzają sprawności psychofizycznej.",false,"Upośledzają: spowalniają reakcje, zaburzają koordynację i koncentrację, także następnego dnia.");
+tf("ukn","E","Leki nasenne wywołują przyzwyczajenie i tolerancję.",true,"Przy dłuższym stosowaniu działają coraz słabiej (tolerancja) i pojawia się zależność.");
+tf("ukn","B","Leki nasenne nie wywołują przyzwyczajenia i tolerancji.",false,"Wywołują, dlatego stosuje się je krótko.");
+m("ukn","B","Które z wymienionych sformułowań jest nieprawidłowe?",["Leki nasenne działają depresyjnie na OUN","Leki nasenne działają wyłącznie przyczynowo","Leczenie padaczki jest leczeniem objawowym"],1,"Leki nasenne działają objawowo: ułatwiają sen, nie usuwają przyczyny bezsenności.");
+m("ukn","B","Które z poniższych sformułowań jest prawdziwe?",["Leki nasenne działają depresyjnie na OUN, leczenie padaczki jest leczeniem wyłącznie objawowym","Leki nasenne działają pobudzająco na OUN, leczenie padaczki jest przyczynowe","Leki nasenne usuwają przyczynę bezsenności, leczenie padaczki jest przyczynowe"],0,"Depresyjnie = hamująco na OUN. Padaczkę leczy się objawowo, hamując napady.");
+m("ukn","B","Które z poniższych sformułowań jest prawdziwe?",["Leczenie padaczki jest wyłącznie leczeniem objawowym, profilaktykę zimnicy stosujemy w zależności od czynnika sprawczego","Leczenie padaczki jest przyczynowe, profilaktyka zimnicy jest zawsze taka sama","Leczenie padaczki usuwa przyczynę napadów, zimnicy nie da się zapobiegać"],0,"Zimnica to malaria. Lek w profilaktyce dobiera się do gatunku zarodźca i regionu (oporność).");
+m("ukn","E","Leczenie padaczki jest leczeniem:",["objawowym","przyczynowym"],0,"Leki przeciwpadaczkowe hamują nadmierną pobudliwość neuronów i zapobiegają napadom, ale nie usuwają przyczyny choroby.");
+m("ukn","E","Leczenie padaczki nie jest leczeniem:",["objawowym","przyczynowym"],1,"Uwaga na „nie”: padaczka = leczenie objawowe, więc NIE jest przyczynowe.");
+tf("ukn","B","Leczenie padaczki polega na podawaniu leków hamujących nadmierną pobudliwość komórek nerwowych.",true,"Np. kwas walproinowy, karbamazepina, lamotrygina, fenobarbital.");
+m("ukn","E","Leczenie parkinsonizmu jest leczeniem:",["objawowym","przyczynowym"],0,"Lewodopa uzupełnia niedobór dopaminy i łagodzi objawy, ale nie zatrzymuje zaniku neuronów.");
+m("ukn","B","Pochodnych benzodiazepiny nie stosujemy w leczeniu:",["bezsenności","stanów lękowych","nadciśnienia tętniczego"],2,"Benzodiazepiny (diazepam, lorazepam, alprazolam): działają nasennie, przeciwlękowo, przeciwdrgawkowo i rozluźniająco na mięśnie.");
+m("ukn","B","Pochodne kwasu barbiturowego (barbiturany) należą do:",["leków nasennych i leków przeciwpadaczkowych","leków przeciwbólowych i przeciwzapalnych","leków przeciwzakrzepowych"],0,"Np. fenobarbital: dawniej lek nasenny, dziś głównie przeciwpadaczkowy.");
+
+/* BÓL */
+m("bol","E","W celu potencjalizacji leczenia przeciwbólowego stosujemy:",["prebiotyki","koanalgetyki","probiotyki"],1,"Koanalgetyki to leki wspomagające (np. przeciwdepresyjne, przeciwpadaczkowe jak gabapentyna, glikokortykosteroidy), które nasilają efekt przeciwbólowy.");
+tf("bol","E","Koanalgetyki to leki uzupełniające stosowane w celu potencjalizacji efektu leczenia przeciwbólowego.",true,"To definicja koanalgetyków. Potencjalizacja = wzmocnienie działania.");
+m("bol","B","Paracetamol nie wykazuje działania:",["przeciwbólowego","przeciwgorączkowego","bakteriobójczego"],2,"Paracetamol działa przeciwbólowo i przeciwgorączkowo, przeciwzapalnie bardzo słabo. Na bakterie nie działa.");
+m("bol","B","Paracetamol jest lekiem:",["przeciwbólowym","przeciwzakrzepowym","nasennym"],0,"Przeciwbólowy i przeciwgorączkowy.");
+m("bol","B","Paracetamol należy do:",["narkotycznych leków przeciwbólowych","leków o działaniu spazmolitycznym","nienarkotycznych leków przeciwbólowych"],2,"Nienarkotyczny = nie działa na receptory opioidowe i nie uzależnia.");
+m("bol","B","Ibuprofen należy do:",["niesteroidowych leków przeciwzapalnych (NLPZ)","nienarkotycznych leków przeciwbólowych","prawidłowe a i b"],2,"Ibuprofen jest NLPZ i jednocześnie nienarkotycznym lekiem przeciwbólowym.");
+m("bol","B","Które z poniższych leków mają działanie przeciwzapalne i przeciwbólowe?",["paracetamol, diklofenak, ibuprofen, kwas acetylosalicylowy","morfina, kodeina, tramadol","heparyna, klopidogrel, acenokumarol"],0,"Poprawna jest grupa paracetamol, diklofenak, ibuprofen, kwas acetylosalicylowy (opioidy i leki przeciwzakrzepowe nie działają przeciwzapalnie). Pamiętaj, że paracetamol działa przeciwzapalnie tylko bardzo słabo; diklofenak, ibuprofen i kwas acetylosalicylowy to NLPZ.");
+m("bol","B","Który z poniższych leków nie ma działania przeciwzapalnego?",["ibuprofen","diklofenak","morfina","kwas acetylosalicylowy"],2,"Morfina to narkotyczny (opioidowy) lek przeciwbólowy. Silnie znosi ból, ale nie hamuje zapalenia.");
+m("bol","B","Które sformułowanie jest prawdziwe?",["Leczenie padaczki jest wyłącznie objawowe, leki znoszące ból nazywamy przeciwbólowymi, nienarkotyczne leki przeciwbólowe wykazują również działanie przeciwzapalne","Leczenie padaczki jest przyczynowe, morfina działa przeciwzapalnie","Leki przeciwbólowe usuwają przyczynę bólu, paracetamol jest lekiem narkotycznym"],0,"W poprawnej odpowiedzi wszystkie trzy części są prawdziwe. Paracetamol działa przeciwzapalnie słabo, ale NLPZ silnie. W pozostałych są błędy: padaczki nie leczy się przyczynowo, morfina nie działa przeciwzapalnie, paracetamol nie jest narkotyczny.");
+m("bol","B","Leki znieczulające powierzchniowo możemy stosować w postaci:",["aerozolu, maści, żeli","tabletek doustnych","wlewu dożylnego"],0,"Np. lidokaina w żelu lub sprayu: działa na skórę i błony śluzowe w miejscu podania (także czopki).");
+m("bol","B","Która z trucizn znalazła zastosowanie w leczeniu spastyczności mięśni?",["botulina (toksyna botulinowa)","strychnina","cyjanek"],0,"Toksyna botulinowa blokuje uwalnianie acetylocholiny i rozluźnia wstrzyknięty mięsień (spastyczność po udarze, w mózgowym porażeniu dziecięcym).");
+
+/* MIKROBY */
+ts("mik","E","Naturalne antybiotyki produkowane są przez niektóre gatunki grzybów oraz przez niektóre bakterie.",true,"Niektóre antybiotyki na skalę przemysłową uzyskuje się metodami syntezy chemicznej.",true,"Oba prawdziwe. Penicylina pochodzi z pleśni Penicillium, streptomycyna z promieniowców (bakterii). Wiele antybiotyków produkuje się syntetycznie lub półsyntetycznie.");
+ts("mik","E","Do skutków ubocznych po antybiotykach należą dysbakteriozy oraz ich następstwa.",true,"Reakcje uczuleniowe nie należą do objawów ubocznych podczas antybiotykoterapii.",false,"Pierwsze prawdziwe (biegunka, grzybica po zniszczeniu flory), drugie fałszywe: uczulenie, np. na penicylinę, to jedno z najczęstszych działań niepożądanych.","Nie sugeruj się kółkiem na zdjęciu kartki (zakreślono tam „oba prawdziwe”). Uczulenia na antybiotyki są działaniem niepożądanym, więc drugie zdanie jest fałszywe.");
+ts("mik","B","Antybiotyki działają bakteriostatycznie.",true,"Antybiotyki nie działają bakteriobójczo.",false,"Część antybiotyków działa bakteriostatycznie (hamuje namnażanie, np. klindamycyna, tetracykliny), część bakteriobójczo (zabija, np. beta-laktamy).");
+ts("mik","B","Antybiotyki stosujemy w zakażeniach wirusowych.",false,"Antybiotyków nie stosujemy w zakażeniach bakteryjnych.",false,"Odwrotnie: antybiotyki działają na bakterie, nie na wirusy.");
+m("mik","B","Antybiotyki stosowane są w leczeniu zakażeń:",["wirusowych","bakteryjnych"],1,"Na wirusy działają leki przeciwwirusowe, nie antybiotyki.");
+m("mik","B","Antybiotyki to grupa leków, które:",["stosowane są do leczenia zakażeń bakteryjnych, działają bakteriostatycznie","stosowane są do leczenia zakażeń wirusowych","działają wyłącznie przeciwzapalnie"],0,"Pozostałe odpowiedzi są fałszywe: na wirusy antybiotyki nie działają, a działania przeciwzapalnego nie mają. Pamiętaj, że niektóre antybiotyki działają też bakteriobójczo.");
+tf("mik","B","Antybiotyk należący do beta-laktamów o działaniu bakteriobójczym możemy połączyć z klindamycyną, która działa bakteriostatycznie.",false,"Zasada: nie łączymy bakteriobójczych z bakteriostatycznymi. Beta-laktamy zabijają bakterie w trakcie podziału, a lek bakteriostatyczny te podziały hamuje, więc osłabia ich działanie (antagonizm).","Na egzaminie obowiązuje ta podręcznikowa zasada. W praktyce szpitalnej beta-laktam z klindamycyną bywa łączony (np. w martwiczym zapaleniu powięzi), ale tu odpowiedź to „fałsz”.");
+m("mik","B","Antybiotyk o działaniu bakteriobójczym możemy połączyć z antybiotykiem o działaniu:",["bakteriobójczym","bakteriostatycznym","zarówno bakteriobójczym, jak i bakteriostatycznym"],0,"Bakteriobójczy łączymy z bakteriobójczym, bakteriostatyczny z bakteriostatycznym.");
+m("mik","E","Odporność na drobnoustrój organizm rozwija po podaniu:",["leków chemioterapeutycznych","leków przeciwzapalnych","szczepionki"],2,"Szczepionka zawiera antygeny drobnoustroju i uczy układ odpornościowy (odporność czynna sztuczna). Leki odporności nie dają.");
+m("mik","E","Odporność na drobnoustrój organizm rozwija:",["po podaniu leków chemioterapeutycznych","podczas pierwszego kontaktu z czynnikiem zakaźnym"],1,"Kontakt z drobnoustrojem (choroba) daje odporność czynną naturalną.");
+m("mik","E","Do zabicia drobnoustrojów na przedmiotach i powierzchniach użytkowych stosujemy:",["środki antyseptyczne","środki dezynfekcyjne"],1,"Dezynfekcja = przedmioty i powierzchnie. Antyseptyka = żywe tkanki.");
+m("mik","B","Do zabicia drobnoustrojów na powierzchni żywych tkanek stosujemy:",["środki antyseptyczne","środki dezynfekcyjne"],0,"Antyseptyki: skóra, rany, błony śluzowe (np. Octenisept, alkohol, jodyna).");
+m("mik","B","Które grupy leków stosuje się do zabicia drobnoustrojów znajdujących się poza organizmem?",["środki dezynfekcyjne","środki antyseptyczne","antybiotyki"],0,"Poza organizmem = na przedmiotach, czyli dezynfekcja.");
+m("mik","B","Który z poniższych środków dezynfekujących może być używany jako środek antyseptyczny?",["sterinol, lizol, alkohol etylowy","formalina, aldehyd glutarowy","podchloryn sodu (wybielacz)"],0,"Alkohol etylowy i sterinol stosuje się na skórę i ręce; lizol (roztwór krezolu) w rozcieńczeniu dawniej również. Formalina, aldehyd glutarowy i podchloryn służą tylko do przedmiotów i powierzchni, bo uszkadzają tkanki.","W bazie zapisano „Alkaid etylowy”. Chodzi o alkohol etylowy.");
+m("mik","B","Probiotyki to:",["żywe drobnoustroje wywierające korzystny wpływ na zdrowie, np. bakterie produkujące kwas mlekowy","niestrawione składniki pożywienia stymulujące wzrost bakterii w jelicie grubym","leki wzmacniające działanie przeciwbólowe"],0,"PRObiotyk = żywe bakterie (Lactobacillus, Bifidobacterium). Stosuje się je m.in. w osłonie antybiotykoterapii.");
+m("mik","B","Prebiotyki to:",["niestrawione składniki pożywienia stymulujące wzrost lub aktywność bakterii w jelicie grubym","bakterie produkujące kwas mlekowy"],0,"PREbiotyk = pożywka dla bakterii (inulina, błonnik). Bakterie kwasu mlekowego to probiotyki.");
+tf("mik","B","Prebiotyki to niestrawione składniki pożywienia stymulujące wzrost bakterii w jelicie grubym.",true,"To definicja prebiotyków.");
+
+/* PODSTAWY */
+m("pod","B","O podstawowej budowie chemicznej leku informuje nas:",["nazwa międzynarodowa","nazwa grupowa","nazwa handlowa"],0,"Nazwa międzynarodowa (np. ibuprofen) mówi o substancji. Nazwa handlowa (np. Ibum, Nurofen) to marka producenta.");
+m("pod","B","Nazwa międzynarodowa leku:",["informuje o podstawowej budowie chemicznej leku, nie jest zastrzeżona i może być używana przez różnych producentów","jest nadawana przez producenta i zastrzeżona prawem","określa wyłącznie grupę terapeutyczną leku"],0,"Zastrzeżona jest nazwa handlowa, nie międzynarodowa.");
+ts("pod","B","Nazwa handlowa leku nadawana jest przez producenta.",true,"Nazwa handlowa leku nie jest zastrzeżona prawem i może być używana przez innych producentów.",false,"Nazwa handlowa jest zastrzeżona (znak towarowy). Niezastrzeżona jest nazwa międzynarodowa.");
+m("pod","B","Działanie objawowe leków polega na:",["usuwaniu lub znacznym zmniejszaniu objawów choroby","usuwaniu przyczyn choroby","działaniu bezpośrednio na komórki ośrodkowego układu nerwowego","działaniu na tkanki w miejscu wprowadzenia leku"],0,"Objawowe: np. przeciwbólowe, przeciwgorączkowe, nasenne, przeciwpadaczkowe. Działanie w miejscu podania to działanie miejscowe.");
+m("pod","B","Przyczynowe działanie leków polega na:",["działaniu leku po jego wchłonięciu do krwiobiegu","oddziaływaniu leku wyłącznie na czynności określonych narządów","usuwaniu przyczyny choroby"],2,"Np. antybiotyk zabija bakterie wywołujące zakażenie. Działanie po wchłonięciu to działanie ogólne, a na wybrane narządy to działanie wybiórcze.");
+m("pod","B","Dawka minimalna (dosis minimalis) to:",["największa dawka leku, która może być stosowana leczniczo","najmniejsza dawka leku wywołująca efekt farmakologiczny","dawka wywołująca pożądany efekt leczniczy","największa dawka niewywołująca uchwytnych objawów toksycznych"],1,"Minimalna = próg działania. Kolejność rośnie: minimalna, lecznicza, maksymalna, toksyczna, śmiertelna.");
+m("pod","B","Dawka lecznicza (dosis therapeutica) to:",["największa dawka leku, która może być stosowana leczniczo","najmniejsza dawka leku wywołująca efekt farmakologiczny","dawka wywołująca pożądany efekt leczniczy","największa dawka niewywołująca uchwytnych objawów toksycznych"],2,"Lecznicza = ta, przy której osiągamy cel terapii.");
+m("pod","B","Czopek jest postacią leku podawanego:",["doustnie","doodbytniczo","podjęzykowo"],1,"Czopki (suppositoria) podaje się doodbytniczo; globulki dopochwowo.");
+
+/* KINETYKA, INTERAKCJE */
+m("kin","E","Tachyfilaksja to zjawisko polegające na:",["szybkim wygaszaniu działania leku","wolnym wygaszaniu działania leku","wzmożeniu działania leku"],0,"Tachy = szybko. Przy szybko powtarzanych dawkach lek przestaje działać. Wolne słabnięcie działania to tolerancja.");
+m("kin","E","Działanie synergistyczne to:",["zgodne, jednokierunkowe działanie leków na czynność organizmu","przeciwne, różnokierunkowe działanie leków"],0,"Synergizm: leki działają w tę samą stronę, efekt się sumuje albo potęguje.");
+m("kin","E","Działanie antagonistyczne to:",["przeciwne, różnokierunkowe działanie leków na czynność organizmu","zgodne, jednokierunkowe działanie leków na czynność organizmu"],0,"Antagonizm: jeden lek osłabia lub znosi działanie drugiego.");
+m("kin","B","Przeciwne, różnokierunkowe działanie leków, prowadzące do osłabienia lub całkowitego zahamowania ich działania, to działanie:",["synergistyczne","antagonistyczne"],1,"Antagonizm. Przykład: beta-laktam + lek bakteriostatyczny.");
+tf("kin","B","Składniki żywności mogą wchodzić w interakcję z lekami tylko na etapie wchłaniania.",false,"Także na etapie działania (witamina K a acenokumarol), metabolizmu (sok grejpfrutowy hamuje enzymy wątrobowe) i wydalania. Słowo „tylko” jest sygnałem fałszu.");
+tf("kin","B","Wpływ alkoholu na ten sam lek może być inny w przypadku sporadycznego spożycia alkoholu, a inny w przypadku picia przewlekłego.",true,"Jednorazowo alkohol hamuje enzymy wątrobowe (lek działa silniej), przy piciu przewlekłym je pobudza (lek działa słabiej).");
+tf("kin","E","Dystrybucja należy do procesów prowadzących do zmniejszenia stężenia leku w organizmie.",false,"Procesy zmniejszające ilość leku w organizmie to eliminacja, czyli biotransformacja i wydalanie. Dystrybucja tylko rozmieszcza lek: przenosi go z krwi do tkanek, a w organizmie leku nie ubywa.","Pułapka: w bazie to samo zdanie dotyczy biotransformacji (prawda). Na egzaminie podmieniono je na dystrybucję. Dystrybucja obniża stężenie we krwi, ale pytanie mówi o organizmie.");
+tf("kin","E","Dystrybucja nie należy do procesów prowadzących do zmniejszenia stężenia leku w organizmie.",true,"Zdanie prawdziwe. Ilość leku w organizmie zmniejsza eliminacja (biotransformacja + wydalanie). Dystrybucja tylko rozmieszcza lek między krwią a tkankami.","Nie myl z biotransformacją: „biotransformacja należy…” to prawda, „dystrybucja należy…” to fałsz.");
+tf("kin","B","Biotransformacja należy do procesów prowadzących do zmniejszenia stężenia leku w organizmie.",true,"Biotransformacja (metabolizm, głównie w wątrobie) i wydalanie razem tworzą eliminację, czyli wszystkie procesy zmniejszające ilość leku w organizmie.");
+tf("kin","B","Biotransformacja nie należy do procesów prowadzących do zmniejszenia stężenia leku w organizmie.",false,"Należy, więc to zdanie jest fałszywe.");
+m("kin","N","Który z procesów zwiększa stężenie leku we krwi?",["wchłanianie","biotransformacja","wydalanie"],0,"LADME: uwalnianie, wchłanianie (stężenie we krwi rośnie), dystrybucja (rozmieszczenie w tkankach), metabolizm i wydalanie (eliminacja: leku w organizmie ubywa).");
+m("kin","N","Wszystkie procesy prowadzące do zmniejszenia ilości leku w organizmie określa się mianem:",["dystrybucji","eliminacji","wchłaniania"],1,"Eliminacja = biotransformacja + wydalanie. Eliminacja to pojęcie szersze niż samo wydalanie.");
+
+/* ZALEŻNOŚĆ */
+m("zal","E","Przyzwyczajenie to rodzaj lekozależności charakteryzujący się:",["zależnością fizyczną od substancji psychoaktywnej","zależnością psychiczną od substancji psychoaktywnej","zależnością fizyczną i psychiczną od substancji psychoaktywnej"],1,"Przyzwyczajenie = tylko psychiczna. Nałóg = psychiczna i fizyczna.");
+m("zal","B","Przyzwyczajenie to rodzaj lekozależności charakteryzujący się:",["zależnością fizyczną i psychiczną od substancji psychoaktywnej","znacznym stopniem toksyczności przewlekłej i szkodliwości społecznej","zależnością psychiczną bez zależności fizycznej"],2,"Przyzwyczajenie = psychiczna bez fizycznej.");
+tf("zal","B","Nałóg to rodzaj lekozależności charakteryzujący się zależnością fizyczną i psychiczną od substancji psychoaktywnej.",true,"Zależność fizyczna objawia się zespołem abstynencyjnym po odstawieniu.");
+tf("zal","B","Nałóg to rodzaj lekozależności charakteryzujący się tylko zależnością psychiczną bez zależności fizycznej.",false,"To opis przyzwyczajenia. Nałóg = psychiczna + fizyczna.");
+m("zal","N","Nałóg to rodzaj lekozależności charakteryzujący się:",["zależnością psychiczną bez zależności fizycznej","zależnością fizyczną i psychiczną","szybkim wygaszaniem działania leku"],1,"Szybkie wygaszanie działania to tachyfilaksja, nie zależność.");
+
+Q.forEach((q,i)=>q.id=i);
+const fixedOrder=q=>!!q.two||q.o===TFO||q.o.some(o=>/(^|\s)(a i b|zarówno)/i.test(o));
+const GRP=[/padaczki (nie )?jest leczeniem/,/^Dystrybucja|^Biotransformacja|^Wszystkie procesy prowadzące/,/^Leki nasenne (nie )?wywołują/,/upośledza/,/^Nałóg|^Przyzwyczajenie/,/^Heparyna/,/^Doustne antykoagulanty/,/^Odporność na drobnoustrój/,/^Do zabicia drobnoustrojów|poza organizmem/,/^Prebiotyki|^Probiotyki/,/inkretynow/,/^Paracetamol/,/^Koanalgetyki|potencjalizacji leczenia/,/hipercholesterolemii|^Statyny/,/^Antybiotyk o działaniu|klindamycyną/,/^Działanie (synergistyczne|antagonistyczne)|^Przeciwne, różnokierunkowe/,/^Nazwa|^O podstawowej budowie/,/^Glukagon|^Insulinę/,/^Leki adrenergiczne|dotyczy leków adrenergicznych/,/sformułowa/,/beta-adrenolitycznych/,/^Antybiotyki (stosujemy|stosowane|to grupa|działają)/,/^Dawka/];
+Q.forEach(q=>{const txt=q.two?q.two.join(" "):q.q;const g=GRP.findIndex(r=>r.test(txt));q.g=g<0?"q"+q.id:"g"+g});
+const order=q=>fixedOrder(q)?q.o.map((_,j)=>j):shuf(q.o.map((_,j)=>j));
+
+const C=[
+["kin","Synergizm","Zgodne, jednokierunkowe działanie leków; efekt sumuje się lub potęguje."],
+["kin","Antagonizm","Przeciwne, różnokierunkowe działanie; osłabienie lub zahamowanie działania."],
+["kin","Tachyfilaksja","Szybkie wygaszanie działania leku przy szybko powtarzanych dawkach."],
+["kin","Tolerancja","Stopniowe słabnięcie działania; trzeba zwiększać dawkę (np. leki nasenne)."],
+["kin","Eliminacja","Wszystkie procesy zmniejszające ilość leku w organizmie: biotransformacja i wydalanie. Dystrybucja do nich nie należy."],
+["kin","Dystrybucja","Rozmieszczenie leku: przejście z krwi do tkanek. Obniża stężenie we krwi, ale leku w organizmie nie ubywa."],
+["kin","Żywność a leki","Interakcje na każdym etapie, nie tylko przy wchłanianiu (np. witamina K, sok grejpfrutowy)."],
+["kin","Alkohol a leki","Jednorazowo hamuje enzymy wątroby (lek silniejszy), przewlekle je pobudza (lek słabszy)."],
+["zal","Przyzwyczajenie","Zależność psychiczna bez fizycznej."],
+["zal","Nałóg","Zależność psychiczna i fizyczna; po odstawieniu zespół abstynencyjny."],
+["pod","Działanie objawowe","Usuwa lub zmniejsza objawy: padaczka, parkinsonizm, leki nasenne, przeciwbólowe."],
+["pod","Działanie przyczynowe","Usuwa przyczynę choroby, np. antybiotyk w zakażeniu bakteryjnym."],
+["pod","Nazwa międzynarodowa","Mówi o budowie chemicznej; niezastrzeżona, może jej używać każdy producent."],
+["pod","Nazwa handlowa","Nadaje ją producent; jest zastrzeżona prawem."],
+["pod","Dawka minimalna","Najmniejsza dawka wywołująca efekt farmakologiczny."],
+["pod","Dawka lecznicza","Dawka wywołująca pożądany efekt leczniczy."],
+["pod","Czopek","Postać leku podawana doodbytniczo."],
+["mik","Antyseptyka","Zabijanie drobnoustrojów na żywych tkankach: skóra, rany, błony śluzowe."],
+["mik","Dezynfekcja","Zabijanie drobnoustrojów na przedmiotach i powierzchniach, poza organizmem."],
+["mik","Probiotyk","Żywe drobnoustroje korzystne dla zdrowia, np. bakterie kwasu mlekowego."],
+["mik","Prebiotyk","Niestrawione składniki pożywienia, które odżywiają bakterie jelita grubego."],
+["mik","Bakteriobójczy łączymy z…","…bakteriobójczym. Nigdy z bakteriostatycznym (np. beta-laktam + klindamycyna to błąd)."],
+["mik","Skąd antybiotyki","Z grzybów (penicylina) i bakterii (promieniowce); część uzyskuje się syntetycznie."],
+["mik","Działania niepożądane antybiotyków","Dysbakterioza (biegunka, grzybica) i reakcje uczuleniowe."],
+["mik","Skąd odporność","Po szczepionce lub po pierwszym kontakcie z drobnoustrojem; nie po lekach."],
+["mik","Antybiotyki działają na…","…bakterie. Nie na wirusy. Działają bakteriostatycznie lub bakteriobójczo."],
+["ukn","Adrenergiczne (sympatykomimetyki)","Pobudzają receptory adrenergiczne, przyspieszają serce."],
+["ukn","„-lityki”","Blokują receptory: alfa-adrenolityki blokują alfa, beta-adrenolityki (beta-blokery) beta."],
+["ukn","Parasympatykolityki","Np. atropina, hioscyna: przyspieszają serce, rozkurczają przy kolce jelitowej i nerkowej."],
+["ukn","Leki nasenne","Hamują (depresyjnie) OUN, działają objawowo, dają tolerancję i przyzwyczajenie, upośledzają sprawność psychofizyczną."],
+["ukn","Benzodiazepiny","Nasennie, przeciwlękowo, przeciwdrgawkowo. Nie leczą nadciśnienia."],
+["ukn","Barbiturany","Leki nasenne i przeciwpadaczkowe (fenobarbital)."],
+["ukn","Padaczka i parkinsonizm","Leczenie wyłącznie objawowe."],
+["ukn","Zimnica","Malaria; profilaktykę dobiera się do czynnika sprawczego."],
+["bol","Paracetamol","Nienarkotyczny: przeciwbólowy i przeciwgorączkowy, przeciwzapalnie bardzo słabo. Nie działa na bakterie."],
+["bol","NLPZ","Ibuprofen, diklofenak, kwas acetylosalicylowy: przeciwbólowe, przeciwzapalne, przeciwgorączkowe."],
+["bol","Morfina","Narkotyczny (opioidowy) lek przeciwbólowy; nie działa przeciwzapalnie."],
+["bol","Koanalgetyki","Leki uzupełniające, które potęgują leczenie przeciwbólowe."],
+["bol","Znieczulenie powierzchniowe","Aerozol, maść, żel (także czopki)."],
+["bol","Botulina","Trucizna stosowana w leczeniu spastyczności mięśni."],
+["krz","Beta-blokery","Choroba niedokrwienna, nadciśnienie, arytmie; zwalniają serce. Przeciwwskazane w astmie i hipotonii. Nie na depresję."],
+["krz","Digoksyna","Niewydolność serca, migotanie przedsionków. Nie na cukrzycę."],
+["krz","Heparyna","Lek przeciwzakrzepowy; profilaktyka zakrzepicy po unieruchomieniu kończyny."],
+["krz","Acenokumarol (Sintrom)","Doustny antykoagulant, antagonista witaminy K: migotanie przedsionków, mechaniczne zastawki."],
+["krz","Witamina K w diecie","Osłabia działanie leków przeciwzakrzepowych (acenokumarolu)."],
+["krz","Leki przeciwpłytkowe","Kwas acetylosalicylowy i klopidogrel."],
+["krz","Hipercholesterolemia","Statyny i fibraty. Nie: beta-blokery ani blokery kanału wapniowego."],
+["krz","Niedokrwistość megaloblastyczna","Niedobór witaminy B12 lub kwasu foliowego."],
+["cuk","Komórki wysp Langerhansa","A (alfa) wydzielają glukagon, B (beta) insulinę i amylinę."],
+["cuk","Insulina: działania niepożądane","Hipoglikemia, lipodystrofia w miejscu wkłucia, reakcje alergiczne."],
+["cuk","Pochodne sulfonylomocznika","Doustne leki w cukrzycy typu 2. Nie na bezsenność."],
+["cuk","Leki inkretynowe","Cukrzyca (analogi GLP-1, gliptyny). Nie nadciśnienie."],
+["cuk","Flozyny (SGLT-2)","Jardiance, Forxiga: cukrzyca oraz niewydolność serca."]
+].map(([t,w,d],i)=>({t,w,d,id:i}));
+
+const PAIRS=[
+["Antyseptyka","żywe tkanki (skóra, rany)","Dezynfekcja: przedmioty i powierzchnie"],
+["Probiotyk","żywe bakterie","Prebiotyk: pożywka dla bakterii (niestrawione składniki)"],
+["Synergizm","zgodne, jednokierunkowe","Antagonizm: przeciwne, różnokierunkowe"],
+["Przyzwyczajenie","tylko zależność psychiczna","Nałóg: psychiczna i fizyczna"],
+["Tachyfilaksja","szybkie wygaszanie działania","Tolerancja: stopniowe słabnięcie działania"],
+["Objawowe","usuwa objawy (padaczka, parkinsonizm)","Przyczynowe: usuwa przyczynę (antybiotyk)"],
+["Bakteriobójcze","zabijają bakterie (beta-laktamy)","Bakteriostatyczne: hamują namnażanie (klindamycyna)"],
+["Sympatykomimetyki","pobudzają receptory adrenergiczne","Adrenolityki: blokują je (beta-blokery)"],
+["Przeciwzakrzepowe","heparyna, acenokumarol","Przeciwpłytkowe: kwas acetylosalicylowy, klopidogrel"],
+["Komórki A","glukagon","Komórki B: insulina"],
+["Nazwa międzynarodowa","budowa chemiczna, niezastrzeżona","Nazwa handlowa: od producenta, zastrzeżona"],
+["Dawka minimalna","najmniejsza z efektem","Dawka lecznicza: daje pożądany efekt"]];
+
+/* state */
+const KEY="farma-v1";
+let S={r:{},k:{}};
+try{const x=JSON.parse(localStorage.getItem(KEY)||"null");if(x&&x.r)S=x}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const L="ABCD";
+document.documentElement.lang="pl";
+const SM=matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
+const say=t=>{const l=document.getElementById("live");l.textContent="";setTimeout(()=>{l.textContent=t},60)};
+const focusEl=el=>{if(!el)return;el.focus({preventScroll:true});const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight)el.scrollIntoView({block:"center",behavior:SM})};
+const $=id=>document.getElementById(id);
+
+function header(){
+  const keys=Object.keys(TOP);
+  $("blis").innerHTML=keys.map(k=>{
+    const qs=Q.filter(q=>q.t===k);const ok=qs.filter(q=>S.r[q.id]===1).length;
+    const bad=qs.filter(q=>S.r[q.id]===0).length;
+    return `<button class="strip" data-t="${k}" aria-label="Ćwicz dział ${esc(SH[k])}: ${ok} z ${qs.length} opanowanych, ${bad} do poprawy"><span class="sh">${esc(SH[k])}</span><small>${ok} z ${qs.length} opanowanych</small><div class="pills" aria-hidden="true">${qs.map(q=>`<span class="pl ${S.r[q.id]===1?"ok":S.r[q.id]===0?"bad":""}"></span>`).join("")}</div></button>`}).join("");
+  const ok=Q.filter(q=>S.r[q.id]===1).length;
+  $("pct").textContent=Math.round(ok/Q.length*100)+"%";
+  $("pctl").innerHTML=`${ok} z ${Q.length} pytań opanowanych<br>(ostatnia odpowiedź dobra)`;
+  const w=Q.filter(q=>S.r[q.id]===0).length;$("wn").textContent=w;$("wn").hidden=!w;$("wn").setAttribute("aria-hidden","true");$("wns").textContent=w?`, ${w} do poprawy`:"";
+}
+$("blis").addEventListener("click",e=>{const b=e.target.closest(".strip");if(!b)return;$("qTopic").value=b.dataset.t;$("qEx").checked=false;show("quiz");startQuiz(null,true)});
+
+function record(q,ok){S.r[q.id]=ok?1:0;save();header()}
+
+function qHTML(q){
+  const two=q.two?`<div class="st"><b>1.</b>${esc(q.two[0])}</div><div class="st"><b>2.</b>${esc(q.two[1])}</div>`:"";
+  return `<div class="meta"><span class="chip">${esc(SH[q.t])}</span><span class="chip ${q.s==="E"?"ex":""}">${SRC[q.s]}</span></div><p class="qt" id="qText" tabindex="-1">${esc(q.q)}</p>${two}`;
+}
+
+/* QUIZ */
+let QZ={pool:[],i:0,done:false,ok:0,n:0,label:""};
+function opts(sel,all){sel.innerHTML=`<option value="all">${all}</option>`+Object.keys(TOP).map(k=>`<option value="${k}">${esc(TOP[k])}</option>`).join("")}
+opts($("qTopic"),"Wszystkie działy");opts($("cTopic"),"Wszystkie działy");
+function startQuiz(ids,foc){
+  let pool;
+  if(ids){pool=ids;$("qTopic").value="all";$("qEx").checked=false}
+  else{const t=$("qTopic").value,ex=$("qEx").checked;pool=Q.filter(q=>(t==="all"||q.t===t)&&(!ex||q.s==="E")).map(q=>q.id)}
+  QZ={pool:shuf(pool),i:0,done:false,ok:0,n:0,label:ids?"Powtórka błędów":""};renderQuiz(foc);if(!foc)say(QZ.pool.length?`${QZ.pool.length} pytań w zestawie`:"Brak pytań dla tego filtra")
+}
+function renderQuiz(foc){
+  const box=$("qBox");
+  if(!QZ.pool.length){box.innerHTML=`<div class="card empty">Brak pytań dla tego filtra.</div>`;$("qCnt").textContent="";return}
+  if(QZ.i>=QZ.pool.length){
+    const p=QZ.n?Math.round(QZ.ok/QZ.n*100):0;
+    box.innerHTML=`<div class="card"><div class="score" tabindex="-1" id="qScore"><b>${QZ.ok}/${QZ.n}</b><span>${QZ.n?p+"% poprawnych":"wszystkie pominięte"}${QZ.label?" ("+QZ.label+")":""}</span></div><p>${!QZ.n?"Nie odpowiedziałeś na żadne pytanie. Kliknij „Jeszcze raz”, żeby zacząć od nowa.":p>=80?"Bardzo dobrze. Spróbuj egzaminu próbnego.":p>=60?"Nieźle. Przejrzyj zakładkę Błędy i powtórz.":"Warto wrócić do Ściągi i fiszek, potem powtórzyć."}</p><div class="nav"><button class="btn" id="again">Jeszcze raz</button><button class="btn sec" id="toW">Powtórz błędy</button></div></div>`;
+    $("again").onclick=()=>startQuiz();$("toW").onclick=()=>{const w=Q.filter(q=>S.r[q.id]===0).map(q=>q.id);w.length?startQuiz(w):show("wrong")};
+    $("qCnt").textContent="";if(foc)focusEl($("qScore"));return;
+  }
+  const q=Q[QZ.pool[QZ.i]];QZ.ord=order(q);
+  $("qCnt").textContent=`${QZ.label?QZ.label+":  ":""}${QZ.i+1} / ${QZ.pool.length}  ·  wynik ${QZ.ok}/${QZ.n}`;
+  box.innerHTML=`<div class="card">${qHTML(q)}<div class="opts" role="group" aria-labelledby="qText">${QZ.ord.map((j,pos)=>`<button class="op" data-j="${j}"><span class="k" aria-hidden="true">${L[pos]}</span><span class="sr">${L[pos]}. </span><span class="tx">${esc(q.o[j])}</span></button>`).join("")}</div><div id="qEx2"></div><div class="nav"><button class="btn" id="qNext" hidden>Dalej</button><button class="btn sec" id="qSkip">Pomiń</button><span class="hint">Klawisze 1–4 wybierają, Enter dalej</span></div></div>`;
+  box.querySelectorAll(".op").forEach(b=>b.onclick=()=>answer(+b.dataset.j));
+  $("qNext").onclick=next;$("qSkip").onclick=next;QZ.done=false;if(foc)focusEl($("qText"));
+}
+function answer(j){
+  if(QZ.done)return;QZ.done=true;
+  const q=Q[QZ.pool[QZ.i]],ok=j===q.a;QZ.n++;if(ok)QZ.ok++;record(q,ok);
+  document.querySelectorAll("#qBox .op").forEach(b=>{const k=+b.dataset.j;b.disabled=true;if(k===q.a){b.classList.add("ok");b.insertAdjacentHTML("beforeend",`<span class="tg">✓ poprawna</span>`)}else if(k===j){b.classList.add("bad");b.insertAdjacentHTML("beforeend",`<span class="tg">✗ Twoja</span>`)}});
+  $("qEx2").innerHTML=`<div class="xp ${ok?"":"no"}"><strong>${ok?"Dobrze.":"Poprawna odpowiedź: "+L[QZ.ord.indexOf(q.a)]+"."}</strong>${esc(q.e)}</div>${q.n?`<div class="note"><b>Uwaga:</b> ${esc(q.n)}</div>`:""}`;
+  $("qNext").hidden=false;$("qSkip").hidden=true;$("qNext").focus({preventScroll:true});
+  say((ok?"Dobrze. ":"Źle. Poprawna odpowiedź "+L[QZ.ord.indexOf(q.a)]+": "+q.o[q.a]+". ")+q.e+(q.n?" Uwaga: "+q.n:""));
+  $("qCnt").textContent=`${QZ.label?QZ.label+":  ":""}${QZ.i+1} / ${QZ.pool.length}  ·  wynik ${QZ.ok}/${QZ.n}`;
+}
+function next(){QZ.i++;renderQuiz(true)}
+$("qTopic").onchange=()=>startQuiz();$("qEx").onchange=()=>startQuiz();
+
+/* EXAM */
+let EX=null;
+function examStart(){
+  const v=$("v-exam");
+  v.innerHTML=`<div class="card"><h2 style="font-size:30px">Egzamin próbny</h2><p>11 losowych pytań w układzie prawdziwej kartki. Zaznaczasz wszystko, a wynik i wyjaśnienia widzisz dopiero po oddaniu. Pytania, które były na zdjęciach z egzaminu, mają pierwszeństwo.</p><div class="nav"><button class="btn" id="exGo">Losuj kartkę</button><label class="chk"><input type="checkbox" id="exAll"> losuj ze wszystkich pytań po równo</label></div></div>`;
+  $("exGo").onclick=()=>{
+    const all=$("exAll").checked;
+    const e=shuf(Q.filter(q=>q.s==="E")),o=shuf(Q.filter(q=>q.s!=="E"));
+    const used=new Set(),pick=[];
+    const take=(list,n)=>{for(const q of list){if(n<=0)break;if(used.has(q.g))continue;used.add(q.g);pick.push(q);n--}};
+    if(all)take(shuf(Q),11);else{take(e,6);take(o,11-pick.length)}
+    EX={qs:shuf(pick),ans:{},done:false};EX.ord=EX.qs.map(order);renderExam();focusEl($("exSheet"));say("Wylosowano 11 pytań");
+  };
+}
+function renderExam(){
+  const v=$("v-exam");
+  v.innerHTML=`<div class="sheet" id="exSheet" tabindex="-1" aria-label="Kartka egzaminacyjna, 11 pytań"><div class="hd"><div>Farmakologia, zaliczenie próbne</div><div aria-hidden="true">Imię i nazwisko <span>&nbsp;</span></div></div>${EX.qs.map((q,i)=>{
+    const two=q.two?`<span class="tw">1) ${esc(q.two[0])}</span><span class="tw">2) ${esc(q.two[1])}</span>`:"";
+    return `<div class="sq ${EX.done?"r":""}" role="radiogroup" aria-labelledby="eq${i}"><p id="eq${i}">${i+1}. ${esc(q.q)}${two}</p>${EX.ord[i].map((j,pos)=>{
+      const cls=EX.done?(j===q.a?"c":EX.ans[i]===j?"w":""):"";
+      return `<label class="${cls}"><input type="radio" name="e${i}" value="${j}" ${EX.ans[i]===j?"checked":""} ${EX.done?"disabled":""}><span>${cls==="c"?'<span class="mk">✓</span>':cls==="w"?'<span class="mk">✗</span>':""}${L[pos]}. ${esc(q.o[j])}${cls==="c"?'<span class="sr"> (poprawna)</span>':cls==="w"?'<span class="sr"> (Twoja odpowiedź, błędna)</span>':""}</span></label>`}).join("")}${EX.done?`<div class="why">${EX.ans[i]===undefined?"Brak odpowiedzi. ":""}${esc(q.e)}${q.n?" "+esc(q.n):""}</div>`:""}</div>`}).join("")}</div><div class="nav" id="exNav"></div>`;
+  v.querySelectorAll("input[type=radio]").forEach(r=>r.onchange=()=>{EX.ans[+r.name.slice(1)]=+r.value;$("exLeft")&&($("exLeft").textContent=`Zaznaczono ${Object.keys(EX.ans).length} z ${EX.qs.length}`)});
+  const nav=$("exNav");
+  if(!EX.done){nav.innerHTML=`<button class="btn" id="exEnd">Oddaj kartkę</button><span class="hint" id="exLeft" style="display:inline">Zaznaczono ${Object.keys(EX.ans).length} z ${EX.qs.length}</span>`;
+    $("exEnd").onclick=()=>{EX.done=true;EX.qs.forEach((q,i)=>{if(EX.ans[i]!==undefined)record(q,EX.ans[i]===q.a)});renderExam();focusEl($("exTop"));const ok=EX.qs.filter((q,i)=>EX.ans[i]===q.a).length;say(`Wynik ${ok} na ${EX.qs.length}. Poprawne odpowiedzi są oznaczone.`)}}
+  else{const ok=EX.qs.filter((q,i)=>EX.ans[i]===q.a).length;
+    nav.innerHTML=`<div class="score" style="margin:0"><b>${ok}/${EX.qs.length}</b><span>${Math.round(ok/EX.qs.length*100)}% poprawnych</span></div><button class="btn" id="exNew">Nowa kartka</button>`;
+    $("exNew").onclick=()=>{examStart();focusEl($("exGo"))};
+    v.insertAdjacentHTML("afterbegin",`<div class="score" id="exTop" tabindex="-1"><b>${ok}/${EX.qs.length}</b><span>Znak ✓ i zielony kolor to poprawne odpowiedzi, ✗ i przekreślenie to Twoje błędy.</span></div>`)}
+}
+
+/* CARDS */
+let CD={pool:[],i:0};
+function startCards(){const t=$("cTopic").value,h=$("cHide").checked;CD={pool:shuf(C.filter(c=>(t==="all"||c.t===t)&&(!h||!S.k[c.id])).map(c=>c.id)),i:0};renderCard()}
+function renderCard(){
+  const box=$("cBox");const keep=document.activeElement&&box.contains(document.activeElement)?document.activeElement.id:null;const known=C.filter(c=>S.k[c.id]).length;
+  $("cCnt").textContent=`umiesz ${known} z ${C.length}`;
+  if(!CD.pool.length){box.innerHTML=`<div class="card empty">Wszystkie fiszki z tego działu oznaczone jako znane. <div class="nav" style="justify-content:center"><button class="btn sec" id="cReset">Wyczyść oznaczenia</button></div></div>`;$("cReset").onclick=()=>{S.k={};save();startCards();focusEl($("fl"));say("Oznaczenia wyczyszczone")};if(keep)focusEl($("cReset"));say("Wszystkie fiszki z tego działu umiesz");return}
+  if(CD.i>=CD.pool.length)CD.i=0;
+  const c=C[CD.pool[CD.i]];
+  const lab=`Fiszka ${CD.i+1} z ${CD.pool.length}, ${SH[c.t]}: ${c.w}. Naciśnij, aby zobaczyć odpowiedź.`;
+  box.innerHTML=`<div class="flip" id="fl" tabindex="0" role="button" aria-pressed="false" aria-label="${esc(lab)}"><div class="fi" aria-hidden="true"><div class="fs f"><span class="tp">${esc(SH[c.t])} · ${CD.i+1}/${CD.pool.length}</span><div class="w">${esc(c.w)}</div><span class="tap">Kliknij, Enter lub spacja, by odwrócić</span></div><div class="fs b"><span class="tp">${esc(c.w)}</span><div class="d">${esc(c.d)}</div></div></div></div><div class="nav" style="justify-content:center"><button class="btn sec" id="cPrev">Wstecz</button><button class="btn sec" id="cNo">Jeszcze nie</button><button class="btn" id="cYes">Umiem</button></div>`;
+  const fl=$("fl");
+  const flip=()=>{const on=fl.classList.toggle("on");fl.setAttribute("aria-pressed",on);fl.setAttribute("aria-label",on?`${c.w}: ${c.d}`:lab);say(on?`${c.w}: ${c.d}`:c.w)};
+  fl.onclick=flip;fl.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();flip()}};
+  if(keep)focusEl($(keep)||fl);
+  $("cPrev").onclick=()=>{CD.i=(CD.i-1+CD.pool.length)%CD.pool.length;renderCard()};
+  $("cNo").onclick=()=>{delete S.k[c.id];save();CD.i++;renderCard()};
+  $("cYes").onclick=()=>{S.k[c.id]=1;save();if($("cHide").checked){CD.pool.splice(CD.i,1)}else CD.i++;renderCard()};
+}
+$("cTopic").onchange=startCards;$("cHide").onchange=startCards;
+
+/* NOTES */
+$("nGrid").innerHTML=Object.keys(TOP).map(k=>`<div class="nb"><h2>${esc(TOP[k])}</h2><dl>${C.filter(c=>c.t===k).map(c=>`<dt>${esc(c.w)}</dt><dd>${esc(c.d)}</dd>`).join("")}</dl></div>`).join("");
+$("pairs").innerHTML=PAIRS.map(p=>`<tr><td data-l="Pojęcie"><b>${esc(p[0])}</b></td><td data-l="Znaczenie">${esc(p[1])}</td><td data-l="Kontrast">${esc(p[2])}</td></tr>`).join("");
+
+/* WRONG */
+function renderWrong(){
+  const w=Q.filter(q=>S.r[q.id]===0);const v=$("v-wrong");
+  if(!w.length){v.innerHTML=`<div class="card empty">Brak błędów do powtórki. Pytania, na które odpowiesz źle w quizie lub egzaminie, pojawią się tutaj.<div class="nav" style="justify-content:center"><button class="btn sec" id="wReset">Wyzeruj cały postęp</button></div></div>`}
+  else v.innerHTML=`<div class="nav" style="margin-top:0"><button class="btn" id="wGo">Powtórz ${w.length} ${w.length===1?"pytanie":w.length<5?"pytania":"pytań"}</button><button class="btn sec" id="wReset">Wyzeruj cały postęp</button></div><div class="wl">${w.map(q=>`<div class="wi"><p>${esc(q.two?q.two.join(" "):q.q)}</p><div><b>Odpowiedź:</b> ${esc(q.o[q.a])}</div></div>`).join("")}</div>`;
+  $("wGo")&&($("wGo").onclick=()=>{show("quiz");startQuiz(w.map(q=>q.id),true)});
+  const r=$("wReset");r.onclick=()=>{if(r.dataset.c){S={r:{},k:{}};save();header();renderWrong();focusEl($("wReset"));say("Cały postęp wyzerowany")}else{r.dataset.c=1;r.textContent="Na pewno? Kliknij ponownie";say("Kliknij ponownie, aby potwierdzić wyzerowanie")}};
+}
+
+/* TABS */
+function show(v){
+  document.querySelectorAll(".tab").forEach(t=>{const on=t.dataset.v===v;t.setAttribute("aria-selected",on);t.tabIndex=on?0:-1});
+  ["quiz","exam","cards","notes","wrong"].forEach(x=>$("v-"+x).hidden=x!==v);
+  if(v==="exam"&&!EX)examStart();
+  if(v==="cards"&&!CD.pool.length)startCards();
+  if(v==="wrong")renderWrong();
+}
+const TABS=[...document.querySelectorAll(".tab")];
+TABS.forEach((t,i)=>{t.onclick=()=>show(t.dataset.v);t.onkeydown=e=>{let k=null;if(e.key==="ArrowRight")k=(i+1)%TABS.length;if(e.key==="ArrowLeft")k=(i-1+TABS.length)%TABS.length;if(e.key==="Home")k=0;if(e.key==="End")k=TABS.length-1;if(k!==null){e.preventDefault();e.stopPropagation();TABS[k].focus();show(TABS[k].dataset.v)}}});
+document.addEventListener("keydown",e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  const t=e.target,typing=t.closest&&t.closest("input,select,textarea"),inter=t.closest&&t.closest("input,select,textarea,button,a,[role=button],[role=tab]");
+  if(typing)return;
+  if(!$("v-quiz").hidden){const n=+e.key;if(n>=1&&n<=4){const b=document.querySelectorAll("#qBox .op")[n-1];if(b&&!b.disabled){e.preventDefault();answer(+b.dataset.j)}}if(e.key==="Enter"&&QZ.done&&!inter){e.preventDefault();next()}}
+  if(!$("v-cards").hidden&&$("fl")&&(!inter||t.id==="fl")){if(e.key===" "&&!inter){e.preventDefault();$("fl").click()}if(e.key==="ArrowRight"){e.preventDefault();CD.i++;renderCard();focusEl($("fl"))}if(e.key==="ArrowLeft"){e.preventDefault();CD.i=(CD.i-1+CD.pool.length)%CD.pool.length;renderCard();focusEl($("fl"))}}
+});
+
+header();startQuiz();
+}
+</script>
+
+</html>
